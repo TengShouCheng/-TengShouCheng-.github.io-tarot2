@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<title>偉特塔羅抽牌</title>
+<style>
+body{
+    font-family: "Microsoft JhengHei", sans-serif;
+    text-align:center;
+    background:linear-gradient(135deg,#1a1a2e,#16213e);
+    color:white;
+}
+h1{margin-top:30px;}
+button{
+    padding:10px 20px;
+    margin:10px;
+    font-size:16px;
+    cursor:pointer;
+    border:none;
+    border-radius:8px;
+    background:#e94560;
+    color:white;
+}
+button:hover{opacity:0.8;}
+.card{
+    margin:20px;
+    padding:20px;
+    border-radius:12px;
+    background:rgba(255,255,255,0.1);
+    display:inline-block;
+    width:250px;
+}
+.card h3{margin:10px 0;}
+.meaning{font-size:14px;margin-top:10px;}
+</style>
+</head>
+<body>
+
+<h1>🔮 偉特塔羅抽牌</h1>
+
+<button onclick="drawCards(1)">抽1張</button>
+<button onclick="drawCards(3)">抽3張</button>
+
+<div id="result"></div>
+
+<script>
+
+const tarotDeck = [
+{name:"愚人",
+upright:"新的開始、冒險、純真、自發性",
+reversed:"魯莽、衝動、不負責任"},
+{name:"魔術師",
+upright:"創造力、行動力、掌握資源",
+reversed:"操控、欺騙、能力未發揮"},
+{name:"女祭司",
+upright:"直覺、潛意識、內在智慧",
+reversed:"秘密、壓抑、忽略直覺"},
+{name:"皇后",
+upright:"豐盛、母性、創造力",
+reversed:"依賴、過度保護、缺乏成長"},
+{name:"皇帝",
+upright:"權威、穩定、領導力",
+reversed:"控制慾、專制、僵化"},
+{name:"教皇",
+upright:"傳統、信仰、指引",
+reversed:"叛逆、挑戰傳統"},
+{name:"戀人",
+upright:"愛、選擇、關係",
+reversed:"分離、不和諧、錯誤選擇"},
+{name:"戰車",
+upright:"勝利、決心、意志力",
+reversed:"失控、缺乏方向"},
+{name:"力量",
+upright:"勇氣、內在力量、耐心",
+reversed:"自我懷疑、缺乏信心"},
+{name:"隱者",
+upright:"內省、尋找答案、智慧",
+reversed:"孤立、逃避"},
+{name:"命運之輪",
+upright:"轉機、改變、命運",
+reversed:"停滯、不順"},
+{name:"正義",
+upright:"公平、真相、平衡",
+reversed:"不公平、偏見"},
+{name:"吊人",
+upright:"等待、轉念、犧牲",
+reversed:"拖延、抗拒改變"},
+{name:"死神",
+upright:"結束與重生、轉變",
+reversed:"抗拒改變、停滯"},
+{name:"節制",
+upright:"平衡、調和、節制",
+reversed:"失衡、過度"},
+{name:"惡魔",
+upright:"束縛、誘惑、物質慾望",
+reversed:"解放、覺醒"},
+{name:"塔",
+upright:"突變、崩塌、真相揭露",
+reversed:"避免災難、延遲改變"},
+{name:"星星",
+upright:"希望、療癒、指引",
+reversed:"失望、缺乏信心"},
+{name:"月亮",
+upright:"迷惘、不安、潛意識",
+reversed:"真相浮現、恐懼減退"},
+{name:"太陽",
+upright:"成功、喜悅、活力",
+reversed:"短暫低潮"},
+{name:"審判",
+upright:"覺醒、重生、召喚",
+reversed:"逃避責任"},
+{name:"世界",
+upright:"完成、圓滿、成就",
+reversed:"未完成、停滯"}
+];
+
+function drawCards(num){
+    let resultDiv = document.getElementById("result");
+    resultDiv.innerHTML = "";
+
+    let shuffled = [...tarotDeck].sort(() => 0.5 - Math.random());
+
+    for(let i=0;i<num;i++){
+        let card = shuffled[i];
+        let reversed = Math.random() < 0.5;
+        let position = reversed ? "逆位" : "正位";
+        let meaning = reversed ? card.reversed : card.upright;
+
+        resultDiv.innerHTML += `
+        <div class="card">
+            <h3>${card.name}</h3>
+            <strong>${position}</strong>
+            <div class="meaning">${meaning}</div>
+        </div>
+        `;
+    }
+}
+
+</script>
+
+</body>
+</html>
