@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#160d22" />
+  <title>月影塔羅占卜｜提問洗牌抽牌</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #120b1d;
+      --panel: rgba(39, 25, 54, .88);
+      --soft: rgba(255, 248, 242, .07);
+      --text: #fff8f2;
+      --muted: #d9c7dc;
+      --gold: #f2d28f;
+      --rose: #f4a7bc;
+      --violet: #8f73d8;
+      --line: rgba(255, 248, 242, .16);
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--text);
+      font-family: "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 12% 7%, rgba(244, 167, 188, .28), transparent 24rem),
+        radial-gradient(circle at 88% 14%, rgba(143, 115, 216, .26), transparent 25rem),
+        linear-gradient(140deg, #130d20 0%, #251733 50%, #120b1d 100%);
+    }
+    main { width: min(1160px, calc(100% - 28px)); margin: 0 auto; padding: 28px 0 44px; }
+    .hero, .panel {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--panel);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, .32);
+    }
+    .hero { padding: 32px; }
+    .panel { margin-top: 18px; padding: 24px; }
+    .eyebrow {
+      margin: 0 0 10px;
+      color: var(--gold);
+      font-size: .78rem;
+      font-weight: 900;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { margin-bottom: 12px; font-size: clamp(2.2rem, 10vw, 4.8rem); line-height: 1.08; }
+    .intro, .note, .meaning, .advice-text { color: var(--muted); line-height: 1.75; }
+    .question-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(280px, .9fr); gap: 18px; align-items: start; }
+    textarea {
+      width: 100%;
+      min-height: 150px;
+      padding: 16px;
+      resize: vertical;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      color: var(--text);
+      background: rgba(18, 11, 29, .86);
+      outline: none;
+      font: inherit;
+      line-height: 1.7;
+    }
+    textarea:focus { border-color: rgba(244, 167, 188, .72); box-shadow: 0 0 0 3px rgba(244, 167, 188, .14); }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
+    button {
+      min-height: 52px;
+      border: 0;
+      border-radius: 12px;
+      padding: 0 18px;
+      color: #211226;
+      background: linear-gradient(135deg, var(--gold), var(--rose));
+      font: inherit;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    button:disabled { cursor: not-allowed; filter: grayscale(.5); opacity: .62; }
+    .ghost { border: 1px solid rgba(242, 210, 143, .42); color: var(--gold); background: rgba(255, 248, 242, .06); }
+    .analysis-card, .summary, .advice-card, .pick-card, .drawn-card {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--soft);
+    }
+    .analysis-card { padding: 18px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; }
+    .chip {
+      display: inline-flex;
+      padding: 6px 10px;
+      border-radius: 999px;
+      color: #211226;
+      background: var(--gold);
+      font-size: .86rem;
+      font-weight: 900;
+    }
+    .shuffle-zone { margin-top: 20px; display: grid; gap: 18px; }
+    .deck-stage {
+      min-height: 250px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: radial-gradient(circle at 50% 30%, rgba(242, 210, 143, .2), transparent 17rem), rgba(18, 11, 29, .45);
+    }
+    .mini-card {
+      position: absolute;
+      left: calc(50% - 45px);
+      top: 42px;
+      width: 90px;
+      aspect-ratio: 9 / 14;
+      border: 1px solid rgba(242, 210, 143, .58);
+      border-radius: 10px;
+      background:
+        radial-gradient(circle at 50% 38%, rgba(242, 210, 143, .26), transparent 38%),
+        linear-gradient(145deg, #2d1b44, #7e5ab5);
+      box-shadow: 0 18px 26px rgba(0, 0, 0, .24);
+      transform: rotate(var(--rot)) translate(var(--x), var(--y));
+    }
+    .deck-stage.shuffling .mini-card { animation: shuffle .82s ease-in-out infinite alternate; animation-delay: var(--delay); }
+    @keyframes shuffle {
+      from { transform: rotate(calc(var(--rot) - 18deg)) translate(calc(var(--x) - 42px), calc(var(--y) + 8px)); }
+      to { transform: rotate(calc(var(--rot) + 18deg)) translate(calc(var(--x) + 42px), calc(var(--y) - 8px)); }
+    }
+    .pick-area { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 12px; }
+    .pick-card {
+      min-height: 132px;
+      color: var(--gold);
+      display: grid;
+      place-items: center;
+      font-size: 1.45rem;
+      background:
+        radial-gradient(circle at 50% 38%, rgba(242, 210, 143, .22), transparent 42%),
+        linear-gradient(145deg, #251538, #694d9d);
+    }
+    .pick-card.selected { outline: 3px solid var(--rose); transform: translateY(-4px); }
+    .result { display: grid; grid-template-columns: repeat(auto-fit, minmax(245px, 1fr)); gap: 18px; }
+    .drawn-card { overflow: hidden; }
+    .card-art {
+      min-height: 330px;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      text-align: center;
+      background:
+        radial-gradient(circle at 50% 36%, rgba(242, 210, 143, .26), transparent 38%),
+        linear-gradient(145deg, #2a173f, #7655aa);
+      transition: transform .35s ease;
+    }
+    .drawn-card.reversed .card-art { transform: rotate(180deg); }
+    .card-frame {
+      width: 100%;
+      min-height: 280px;
+      display: grid;
+      place-items: center;
+      border: 2px solid rgba(242, 210, 143, .72);
+      border-radius: 18px;
+      padding: 18px;
+    }
+    .card-symbol { color: var(--gold); font-size: 4rem; line-height: 1; }
+    .card-number { color: var(--gold); font-weight: 900; letter-spacing: .18em; }
+    .card-body { padding: 16px; }
+    .position { display: inline-flex; margin-bottom: 12px; padding: 5px 10px; border-radius: 999px; color: #211226; background: var(--gold); font-size: .88rem; font-weight: 900; }
+    .theme { color: var(--gold); font-weight: 900; }
+    .summary, .advice-card { padding: 18px; }
+    .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .empty { padding: 22px; border: 1px dashed rgba(242, 210, 143, .42); border-radius: 14px; color: var(--muted); text-align: center; }
+    @media (max-width: 760px) {
+      main { width: min(100% - 18px, 1160px); padding-top: 14px; }
+      .hero, .panel { padding: 18px; }
+      .question-grid { grid-template-columns: 1fr; }
+      .actions button { width: 100%; }
+      .deck-stage { min-height: 210px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="hero">
+      <p class="eyebrow">Moonlit Tarot</p>
+      <h1>提問、洗牌、自己抽牌</h1>
+      <p class="intro">先寫下你想問的事，系統會依問題內容分析情境，建議單抽或三抽。洗牌後請自己點選牌背，最後會依牌面、正逆位與問題類型給出實際建議。</p>
+    </section>
+
+    <section class="panel">
+      <div class="question-grid">
+        <div>
+          <p class="eyebrow">Question</p>
+          <h2>你今天想問什麼？</h2>
+          <textarea id="question" placeholder="例如：我和對方接下來有機會更進一步嗎？或：我是否該換工作？"></textarea>
+          <div class="actions">
+            <button id="analyzeButton" type="button">分析問題</button>
+            <button id="shuffleButton" type="button" disabled>開始洗牌</button>
+            <button class="ghost" id="resetButton" type="button">重新開始</button>
+          </div>
+        </div>
+        <aside class="analysis-card" id="analysis">
+          <p class="eyebrow">Analysis</p>
+          <h3>等待你的問題</h3>
+          <p class="note">輸入問題後，會依感情、工作、金錢、健康、選擇、時間感等訊號，建議適合的抽牌方式。</p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="panel shuffle-zone">
+      <div>
+        <p class="eyebrow">Shuffle</p>
+        <h2>洗牌區</h2>
+        <p class="note" id="shuffleNote">完成問題分析後，就可以開始洗牌。</p>
+      </div>
+      <div class="deck-stage" id="deckStage" aria-hidden="true"></div>
+      <div class="pick-area" id="pickArea">
+        <div class="empty">洗牌完成後，這裡會出現牌背。請依直覺點選。</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <p class="eyebrow">Reading</p>
+      <h2>牌面解讀</h2>
+      <div id="result" class="result">
+        <div class="empty">尚未抽牌。</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <p class="eyebrow">Practical Advice</p>
+      <h2>實際建議</h2>
+      <div id="finalAdvice" class="advice-card">
+        <p class="advice-text">抽牌完成後，這裡會整理成可執行的建議。</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const major = [
+      ["0", "愚者", "新的開始", "先行動再修正，今天不必等到完全準備好。", "先停一下，避免把衝動誤認成直覺。", "☼", "major"],
+      ["I", "魔術師", "顯化與資源", "你手上已有足夠資源，關鍵是把想法具體說出口。", "不要分散火力，先把一件事做到可被看見。", "✦", "major"],
+      ["II", "女祭司", "直覺與隱藏資訊", "先觀察，不急著表態；答案會從細節浮出來。", "別把不安當預感，先確認事實。", "☾", "major"],
+      ["III", "女皇", "滋養與豐盛", "照顧好自己，事情才有長出結果的空間。", "別為了討好而過度付出，界線也是愛的一部分。", "✺", "major"],
+      ["IV", "皇帝", "秩序與界線", "制定規則、確認責任，局勢會因此穩下來。", "控制太緊會讓關係變硬，留一點彈性。", "♛", "major"],
+      ["V", "教皇", "傳統與信念", "向有經驗的人請教，或回到成熟流程。", "別只因為大家都這樣做，就放棄自己的判斷。", "⚿", "major"],
+      ["VI", "戀人", "關係與選擇", "選擇能讓你內外一致的方向，不只是看起來正確的方向。", "不要用拖延逃避真心，你需要先誠實。", "♡", "major"],
+      ["VII", "戰車", "意志與推進", "目標明確後就前進，主動掌握節奏。", "先校準方向，否則越努力越容易偏離。", "✧", "major"],
+      ["VIII", "力量", "柔軟的堅定", "溫柔但不退讓，今天適合用耐心化解拉扯。", "別用逞強掩飾疲憊，真正的力量也包含休息。", "∞", "major"],
+      ["IX", "隱者", "沉澱與洞察", "暫時遠離雜音，真正的答案在你心裡。", "不要把獨處變成逃避，想清楚後仍要回到現實。", "☌", "major"],
+      ["X", "命運之輪", "轉機與循環", "局勢正在轉動，順勢調整會比硬撐更有效。", "不要重複舊模式，這次換一種做法。", "◎", "major"],
+      ["XI", "正義", "公平與真相", "看證據、講原則，今天適合把事情說清楚。", "避免情緒化裁決，先確認你是否掌握完整資訊。", "⚖", "major"],
+      ["XII", "吊人", "暫停與換位", "先暫停，換個角度看，答案會變得不同。", "停太久會變成消耗，請設定下一步期限。", "▽", "major"],
+      ["XIII", "死神", "結束與重生", "該結束的正在結束，放手會空出新的位置。", "拖著不放只會延長痛苦，請面對轉變。", "✥", "major"],
+      ["XIV", "節制", "調和與修復", "把速度放慢，整合兩邊需求，事情會更穩。", "失衡來自過量，今天要減少刺激與急迫。", "♒", "major"],
+      ["XV", "惡魔", "慾望與束縛", "看見自己被什麼綁住，是解開局面的第一步。", "別把短暫滿足當長期答案。", "⛓", "major"],
+      ["XVI", "塔", "瓦解與覺醒", "真相可能突然出現，但它會打破不穩的結構。", "越抗拒變化，震動越大；先保留退路。", "ϟ", "major"],
+      ["XVII", "星星", "希望與療癒", "願景正在恢復，請把期待說出來。", "不要因為失望過，就拒絕新的可能。", "✧", "major"],
+      ["XVIII", "月亮", "迷霧與潛意識", "先分辨事實與想像，看不清時不急著下結論。", "恐懼會放大細節，請用證據校準直覺。", "☽", "major"],
+      ["XIX", "太陽", "喜悅與清晰", "事情會變明朗，坦率表達能帶來好結果。", "別因一時樂觀忽略細節，確認後再公開。", "☉", "major"],
+      ["XX", "審判", "召喚與更新", "你正在被召喚做出更成熟的選擇。", "不要一直審判自己，重點是修正而不是懲罰。", "♬", "major"],
+      ["XXI", "世界", "完成與整合", "一個階段接近圓滿，適合收尾、發布或確認成果。", "還有細節未完成，先補齊再進下一步。", "◉", "major"]
+    ];
+
+    const suits = {
+      cups: ["聖杯", "情感", "照顧情緒、關係與直覺流動。", "先整理情緒需求，避免用依賴代替愛。", "☽"],
+      wands: ["權杖", "行動", "讓熱情落地，今天適合推進與嘗試。", "不要只靠衝勁，先確認方向與體力。", "✦"],
+      swords: ["寶劍", "思緒", "用清楚溝通與理性判斷切開問題。", "別讓焦慮主導語氣，先把事實寫下來。", "◇"],
+      pentacles: ["金幣", "現實", "把注意力放在資源、身體、金錢與長期穩定。", "別因害怕失去而停滯，穩定也需要流動。", "◎"]
+    };
+    const ranks = [["A","一","新種子"],["2","二","平衡"],["3","三","合作"],["4","四","穩定"],["5","五","挑戰"],["6","六","修復"],["7","七","評估"],["8","八","推進"],["9","九","收成"],["10","十","完成"],["P","侍者","訊息"],["N","騎士","追尋"],["Q","皇后","成熟"],["K","國王","掌握"]];
+    const deck = [
+      ...major.map(([number, name, theme, upright, reversed, symbol, arcana]) => ({ number, name, theme, upright, reversed, symbol, arcana })),
+      ...Object.entries(suits).flatMap(([arcana, [suitName, theme, uprightBase, reversedBase, symbol]]) =>
+        ranks.map(([number, rankName, rankTheme]) => ({
+          number,
+          name: suitName + rankName,
+          theme: theme + "｜" + rankTheme,
+          upright: uprightBase + "這張牌提醒你，眼前事件的重點是「" + rankTheme + "」。",
+          reversed: reversedBase + "逆位時，請先處理「" + rankTheme + "」中的卡點。",
+          symbol,
+          arcana
+        }))
+      )
+    ];
+
+    const questionInput = document.querySelector("#question");
+    const analyzeButton = document.querySelector("#analyzeButton");
+    const shuffleButton = document.querySelector("#shuffleButton");
+    const resetButton = document.querySelector("#resetButton");
+    const analysis = document.querySelector("#analysis");
+    const deckStage = document.querySelector("#deckStage");
+    const pickArea = document.querySelector("#pickArea");
+    const result = document.querySelector("#result");
+    const finalAdvice = document.querySelector("#finalAdvice");
+    const shuffleNote = document.querySelector("#shuffleNote");
+
+    const categoryRules = [
+      { key: "love", label: "感情關係", words: ["感情","愛情","對方","復合","曖昧","分手","喜歡","聯絡","結婚","伴侶"], spread: 3 },
+      { key: "career", label: "工作事業", words: ["工作","職涯","主管","同事","面試","離職","轉職","升遷","創業","案子"], spread: 3 },
+      { key: "money", label: "金錢資源", words: ["錢","財","投資","收入","支出","買","賣","房","存款","合作"], spread: 3 },
+      { key: "health", label: "身心狀態", words: ["健康","身體","壓力","焦慮","睡眠","累","情緒","療癒"], spread: 1 },
+      { key: "choice", label: "選擇判斷", words: ["是否","該不該","要不要","選","決定","適合","方向"], spread: 1 },
+      { key: "timing", label: "時間發展", words: ["未來","接下來","何時","多久","今年","明天","今天","結果"], spread: 3 }
+    ];
+    const lensAdvice = {
+      love: "感情題請先看互動是否穩定，再看自己是否能安心。不要只用對方的反應決定你的價值。",
+      career: "工作題請把風險、資源、時間表列出來。能落地的下一步，比抽象的喜不喜歡更重要。",
+      money: "金錢題請保守估算成本與最壞情境。若牌面提醒等待，先不要做不可逆的大額決策。",
+      health: "身心題請把占卜當作覺察工具。若涉及醫療或安全，仍以專業協助為優先。",
+      choice: "選擇題的重點不是找唯一正解，而是看哪個選項更符合你的長期狀態。",
+      timing: "時間題容易受外在變數影響，請把建議視為趨勢，不要當作絕對日期。",
+      general: "目前問題偏開放，建議把答案落到一個今天能做的小行動。"
+    };
+
+    let currentAnalysis = null;
+    let shuffledCards = [];
+    let selectedCards = [];
+
+    function buildDeckStage() {
+      deckStage.innerHTML = Array.from({ length: 18 }, (_, index) => {
+        const rot = -24 + index * 2.8;
+        const x = -95 + (index % 9) * 24;
+        const y = (index % 3) * 8;
+        return '<span class="mini-card" style="--rot:' + rot + 'deg; --x:' + x + 'px; --y:' + y + 'px; --delay:' + (index * -0.05) + 's"></span>';
+      }).join("");
+    }
+    function shuffle(cards) {
+      const copy = [...cards];
+      for (let index = copy.length - 1; index > 0; index -= 1) {
+        const swapIndex = Math.floor(Math.random() * (index + 1));
+        [copy[index], copy[swapIndex]] = [copy[swapIndex], copy[index]];
+      }
+      return copy;
+    }
+    function analyzeQuestion() {
+      const text = questionInput.value.trim();
+      if (!text) {
+        analysis.innerHTML = '<p class="eyebrow">Analysis</p><h3>請先輸入問題</h3><p class="note">問題越具體，建議會越貼近現況。</p>';
+        return;
+      }
+      const scored = categoryRules.map(rule => ({
+        ...rule,
+        score: rule.words.reduce((total, word) => total + (text.includes(word) ? 1 : 0), 0)
+      })).filter(rule => rule.score > 0).sort((a, b) => b.score - a.score);
+      const primary = scored[0] || { key: "general", label: "整體趨勢", spread: text.length > 22 ? 3 : 1, score: 0 };
+      const hasTimeline = /過去|現在|未來|接下來|發展|結果|多久|何時/.test(text);
+      const isComplex = text.length > 28 || scored.length >= 2 || hasTimeline;
+      const spread = isComplex || primary.spread === 3 ? 3 : 1;
+      const confidence = Math.min(96, 58 + primary.score * 12 + scored.length * 6 + (isComplex ? 10 : 0));
+      currentAnalysis = { question: text, category: primary.key, label: primary.label, spread, confidence, signals: scored.slice(0, 3).map(rule => rule.label) };
+      const chips = (currentAnalysis.signals.length ? currentAnalysis.signals : [primary.label]).map(label => '<span class="chip">' + label + '</span>').join("");
+      analysis.innerHTML =
+        '<p class="eyebrow">Analysis</p>' +
+        '<h3>建議使用「' + (spread === 3 ? '三抽｜過去・現在・未來' : '單抽｜核心建議') + '」</h3>' +
+        '<div class="chips">' + chips + '<span class="chip">信心值 ' + confidence + '%</span></div>' +
+        '<p class="note">' + (spread === 3 ? '你的問題含有發展脈絡或多重因素，三張牌比較能看出前因、現況與下一步。' : '你的問題聚焦在單一選擇或今日方向，單抽能給出更清楚的核心提醒。') + '</p>';
+      shuffleButton.disabled = false;
+      shuffleNote.textContent = "已完成分析。按下「開始洗牌」後，請依直覺點選 " + spread + " 張牌。";
+    }
+    function startShuffle() {
+      if (!currentAnalysis) analyzeQuestion();
+      if (!currentAnalysis) return;
+      selectedCards = [];
+      result.innerHTML = '<div class="empty">洗牌中，請稍候。</div>';
+      finalAdvice.innerHTML = '<p class="advice-text">牌面尚未完成。</p>';
+      pickArea.innerHTML = '<div class="empty">洗牌中，請先凝視你的問題。</div>';
+      deckStage.classList.add("shuffling");
+      shuffledCards = shuffle(deck).slice(0, 12).map(card => ({ ...card, isReversed: Math.random() < 0.5 }));
+      setTimeout(() => {
+        deckStage.classList.remove("shuffling");
+        renderPickCards();
+        result.innerHTML = '<div class="empty">請從牌背中選擇 ' + currentAnalysis.spread + ' 張。</div>';
+        shuffleNote.textContent = "洗牌完成。請不要想太多，點選第一眼有感覺的牌背。";
+      }, 1400);
+    }
+    function renderPickCards() {
+      pickArea.innerHTML = shuffledCards.map((card, index) =>
+        '<button class="pick-card" type="button" data-index="' + index + '" aria-label="選擇第 ' + (index + 1) + ' 張牌">✦</button>'
+      ).join("");
+    }
+    function pickCard(event) {
+      const button = event.target.closest(".pick-card");
+      if (!button || !currentAnalysis) return;
+      const index = Number(button.dataset.index);
+      if (selectedCards.some(item => item.pickIndex === index)) return;
+      selectedCards.push({ ...shuffledCards[index], pickIndex: index });
+      button.classList.add("selected");
+      button.disabled = true;
+      if (selectedCards.length >= currentAnalysis.spread) renderReading();
+      else result.innerHTML = '<div class="empty">已選 ' + selectedCards.length + ' 張，還需要 ' + (currentAnalysis.spread - selectedCards.length) + ' 張。</div>';
+    }
+    function renderReading() {
+      const labels = currentAnalysis.spread === 3 ? ["過去", "現在", "未來"] : ["核心建議"];
+      result.innerHTML = selectedCards.map((card, index) => {
+        const position = card.isReversed ? "逆位" : "正位";
+        const meaning = card.isReversed ? card.reversed : card.upright;
+        const reversedClass = card.isReversed ? " reversed" : "";
+        return '<article class="drawn-card' + reversedClass + '">' +
+          '<div class="card-art"><div class="card-frame"><div><p class="card-number">' + card.number + '</p><div class="card-symbol">' + card.symbol + '</div><h3>' + card.name + '</h3></div></div></div>' +
+          '<div class="card-body"><span class="position">' + labels[index] + '｜' + position + '</span><h3>' + card.name + '</h3><p class="theme">' + card.theme + '</p><p class="meaning">' + meaning + '</p></div>' +
+        '</article>';
+      }).join("");
+      renderFinalAdvice();
+    }
+    function renderFinalAdvice() {
+      const reversals = selectedCards.filter(card => card.isReversed).length;
+      const majorCount = selectedCards.filter(card => card.arcana === "major").length;
+      const tone = reversals >= 2 ? "目前阻力偏高，先不要硬推。" : majorCount >= 2 ? "這件事牽涉較大的階段變化，請用長線思考。" : "這件事可以從小步驟開始調整。";
+      const first = selectedCards[0];
+      const last = selectedCards[selectedCards.length - 1];
+      const lens = lensAdvice[currentAnalysis.category] || lensAdvice.general;
+      const nextStep = currentAnalysis.spread === 3
+        ? "把過去的模式辨認出來，針對現在牌指出的卡點做一個小修正，再用未來牌的方向設定 7 天內可完成的行動。"
+        : "今天先做一個能驗證方向的小行動，不要一次押上全部籌碼。";
+      finalAdvice.innerHTML =
+        '<div class="summary-grid">' +
+          '<div class="summary"><p class="eyebrow">問題類型</p><h3>' + currentAnalysis.label + '</h3><p class="advice-text">' + lens + '</p></div>' +
+          '<div class="summary"><p class="eyebrow">牌面趨勢</p><h3>' + tone + '</h3><p class="advice-text">本次抽到 ' + selectedCards.length + ' 張牌，其中逆位 ' + reversals + ' 張，大牌 ' + majorCount + ' 張。</p></div>' +
+        '</div>' +
+        '<div class="summary" style="margin-top:12px"><p class="eyebrow">可執行建議</p><h3>從「' + first.name + '」看核心，往「' + last.name + '」的方向行動</h3><p class="advice-text">' + nextStep + '</p><p class="advice-text">今天最適合做的事：寫下你真正想得到的結果，再選一個低風險、可回頭的小步驟去測試。</p></div>';
+    }
+    function resetAll() {
+      currentAnalysis = null;
+      shuffledCards = [];
+      selectedCards = [];
+      questionInput.value = "";
+      shuffleButton.disabled = true;
+      analysis.innerHTML = '<p class="eyebrow">Analysis</p><h3>等待你的問題</h3><p class="note">輸入問題後，會依感情、工作、金錢、健康、選擇、時間感等訊號，建議適合的抽牌方式。</p>';
+      pickArea.innerHTML = '<div class="empty">洗牌完成後，這裡會出現牌背。請依直覺點選。</div>';
+      result.innerHTML = '<div class="empty">尚未抽牌。</div>';
+      finalAdvice.innerHTML = '<p class="advice-text">抽牌完成後，這裡會整理成可執行的建議。</p>';
+      shuffleNote.textContent = "完成問題分析後，就可以開始洗牌。";
+    }
+    buildDeckStage();
+    analyzeButton.addEventListener("click", analyzeQuestion);
+    shuffleButton.addEventListener("click", startShuffle);
+    resetButton.addEventListener("click", resetAll);
+    pickArea.addEventListener("click", pickCard);
+  </script>
+</body>
+</html>
